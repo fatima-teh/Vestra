@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/loginRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/warm_ivory"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- VESTRA BRANDING -->
+
+        <ImageView
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/ic_vestra_logo"
+            android:contentDescription="Vestra logo" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="VESTRA"
+            android:textColor="@color/charcoal"
+            android:textSize="34sp"
+            android:fontFamily="serif"
+            android:letterSpacing="0.18" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="YOUR STYLE. YOUR STORY."
+            android:textColor="@color/dark_sage"
+            android:textSize="10sp"
+            android:letterSpacing="0.14" />
+
+        <!-- PREMIUM FASHION BANNER -->
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="125dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_rounded_card"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/onboarding_wardrobe"
+                android:scaleType="centerCrop"
+                android:contentDescription="Premium fashion wardrobe" />
+
+        </FrameLayout>
+
+        <!-- SIGN IN / SIGN UP TABS -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_rounded_card"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabLogin"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_primary_button"
+                android:gravity="center"
+                android:text="Sign In"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/tabSignup"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Sign Up"
+                android:textColor="@color/charcoal"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- WELCOME HEADING -->
+
+        <TextView
+            android:id="@+id/tvAuthTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:text="Welcome back."
+            android:fontFamily="serif"
+            android:textColor="@color/charcoal"
+            android:textSize="32sp" />
+
+        <TextView
+            android:id="@+id/tvAuthSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Your wardrobe is waiting for you."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <!-- NAME FIELD: SIGNUP ONLY -->
+
+        <LinearLayout
+            android:id="@+id/nameContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etName"
+                android:text="Full Name"
+                android:textColor="@color/charcoal"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etName"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Enter your full name"
+                android:textColor="@color/charcoal"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="14sp"
+                android:inputType="textPersonName"
+                android:autofillHints="name"
+                android:singleLine="true" />
+
+        </LinearLayout>
+
+        <!-- EMAIL FIELD -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:labelFor="@id/etEmail"
+            android:text="Email Address"
+            android:textColor="@color/charcoal"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Enter your email address"
+            android:textColor="@color/charcoal"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp"
+            android:inputType="textEmailAddress"
+            android:autofillHints="emailAddress"
+            android:singleLine="true" />
+
+        <!-- PASSWORD FIELD -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:labelFor="@id/etPassword"
+            android:text="Password"
+            android:textColor="@color/charcoal"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Enter your password"
+            android:textColor="@color/charcoal"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp"
+            android:inputType="textPassword"
+            android:autofillHints="password"
+            android:singleLine="true" />
+
+        <!-- CONFIRM PASSWORD: SIGNUP ONLY -->
+
+        <LinearLayout
+            android:id="@+id/confirmContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etConfirmPassword"
+                android:text="Confirm Password"
+                android:textColor="@color/charcoal"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etConfirmPassword"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Re-enter your password"
+                android:textColor="@color/charcoal"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="14sp"
+                android:inputType="textPassword"
+                android:importantForAutofill="no"
+                android:singleLine="true" />
+
+        </LinearLayout>
+
+        <!-- PASSWORD OPTIONS -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <CheckBox
+                android:id="@+id/cbShowPassword"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:buttonTint="@color/dark_sage"
+                android:text="Show password"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvForgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="Forgot Password?"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/dark_sage"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- PRIMARY AUTH BUTTON -->
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAuth"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_primary_button"
+            android:backgroundTint="@null"
+            android:text="Sign In  →"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null" />
+
+        <!-- SWITCH AUTH MODE -->
+
+        <TextView
+            android:id="@+id/tvSwitchMode"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="New to Vestra? Create an account"
+            android:textColor="@color/dark_sage"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- MINIMAL FOOTER -->
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="1dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:background="@color/terracotta" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:text="Intelligent style. Effortless living."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:fontFamily="serif"
+            android:textStyle="italic" />
+
+    </LinearLayout>
+
+</ScrollView>

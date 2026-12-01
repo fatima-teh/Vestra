@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/styleRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F7F4EE">
+
+    <!-- HEADER -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:gravity="center"
+            android:text="←"
+            android:textSize="25sp"
+            android:textColor="#343832"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Go back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="VESTRA"
+            android:fontFamily="serif"
+            android:letterSpacing="0.18"
+            android:textColor="#343832"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tvSparkle"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="✦"
+            android:textSize="24sp"
+            android:textColor="#596B53" />
+
+    </LinearLayout>
+
+    <!-- SCROLLABLE MAIN CONTENT -->
+
+    <ScrollView
+        android:id="@+id/styleScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+
+            <!-- PAGE TITLE -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Style Studio"
+                android:fontFamily="serif"
+                android:textSize="28sp"
+                android:textColor="#343832" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="A fresh perspective on your wardrobe."
+                android:textSize="12sp"
+                android:textColor="#6E746B" />
+
+            <!-- PREMIUM FASHION BANNER -->
+
+            <LinearLayout
+                android:id="@+id/styleBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#DED5C7">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.4"
+                    android:padding="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="THE STYLE EDIT"
+                        android:letterSpacing="0.12"
+                        android:textSize="10sp"
+                        android:textColor="#596B53"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Your closet."
+                        android:fontFamily="serif"
+                        android:textColor="#343832"
+                        android:textSize="24sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Reimagined."
+                        android:fontFamily="serif"
+                        android:textStyle="italic"
+                        android:textColor="#596B53"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Curated looks, made for you."
+                        android:textColor="#6E746B"
+                        android:textSize="11sp" />
+
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="125dp"
+                    android:layout_weight="1"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/onboarding_style"
+                    android:contentDescription="Fashion inspiration" />
+
+            </LinearLayout>
+
+            <!-- AI AND MANUAL MODE TABS -->
+
+            <LinearLayout
+                android:id="@+id/modeContainer"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:background="#EAE3D9"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/tabAI"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="✦  AI Stylist"
+                    android:textSize="13sp"
+                    android:textColor="#596B53"
+                    android:fontFamily="sans-serif-medium"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:enabled="true" />
+
+                <TextView
+                    android:id="@+id/tabManual"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Build Your Own"
+                    android:textSize="13sp"
+                    android:textColor="#6E746B"
+                    android:fontFamily="sans-serif-medium"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:enabled="true" />
+
+            </LinearLayout>
+
+            <!-- OCCASION, SEASON AND MANUAL BUILDER -->
+
+            <LinearLayout
+                android:id="@+id/dynamicContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <!-- GENERATED OUTFIT RESULTS -->
+
+            <LinearLayout
+                android:id="@+id/resultContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- SEPARATOR -->
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#DED5C7" />
+
+    <!-- FIXED BOTTOM ACTION AREA -->
+
+    <LinearLayout
+        android:id="@+id/actionContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#F7F4EE"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:elevation="4dp">
+
+        <!-- ACTUAL CLICKABLE GENERATE BUTTON -->
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnGenerate"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:gravity="center"
+            android:text="✦  Generate My Outfit  →"
+            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="15sp"
+            android:background="@drawable/bg_primary_button"
+            android:backgroundTint="#596B53"
+            android:clickable="true"
+            android:focusable="true"
+            android:enabled="true"
+            android:elevation="3dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:contentDescription="Generate or save outfit" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:gravity="center"
+            android:text="Intelligently styled, uniquely yours."
+            android:textSize="10sp"
+            android:textColor="#6E746B" />
+
+    </LinearLayout>
+
+</LinearLayout>

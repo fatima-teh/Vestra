@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Vestra Brand Colors -->
+    <color name="warm_ivory">#F7F4EE</color>
+    <color name="beige">#DED5C7</color>
+    <color name="sage_green">#899582</color>
+    <color name="charcoal">#343832</color>
+    <color name="terracotta">#B98268</color>
+
+    <!-- Supporting Colors -->
+    <color name="dark_sage">#596B53</color>
+    <color name="light_sage">#E8EDE5</color>
+    <color name="light_beige">#EAE3D9</color>
+    <color name="text_secondary">#6E746B</color>
+    <color name="border_color">#D8D2C8</color>
+
+    <!-- Standard Colors -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="error_red">#B54B4B</color>
+    <color name="success_green">#52734D</color>
+    <color name="transparent">#00000000</color>
+
+</resources>

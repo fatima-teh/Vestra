@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/addClothingRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F4EE"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- HEADER -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="←"
+                android:textSize="26sp"
+                android:textColor="#596B53"
+                android:contentDescription="Go back" />
+
+            <TextView
+                android:id="@+id/tvPageTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Add Clothing"
+                android:fontFamily="serif"
+                android:textSize="26sp"
+                android:textColor="#343832" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Give your clothes a digital home."
+            android:textColor="#6E746B"
+            android:textSize="13sp" />
+
+        <!-- IMAGE UPLOAD -->
+
+        <FrameLayout
+            android:id="@+id/imageUploadContainer"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="16dp"
+            android:background="#E8EDE5">
+
+            <ImageView
+                android:id="@+id/ivClothing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="Selected clothing image" />
+
+            <LinearLayout
+                android:id="@+id/uploadPlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:src="@android:drawable/ic_menu_gallery"
+                    android:tint="#596B53"
+                    android:contentDescription="Gallery" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Upload Clothing Image"
+                    android:textColor="#596B53"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="Choose from your gallery"
+                    android:textColor="#6E746B"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnChangeImage"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="10dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:gravity="center"
+                android:background="#596B53"
+                android:text="Change Photo"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+        <!-- CLOTHING NAME -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Clothing Name *"
+            android:textColor="#343832"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <EditText
+            android:id="@+id/etClothingName"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:hint="e.g. White Cotton Shirt"
+            android:textColor="#343832"
+            android:textColorHint="#6E746B"
+            android:textSize="14sp"
+            android:inputType="textCapWords"
+            android:maxLength="80"
+            android:singleLine="true" />
+
+        <!-- CATEGORY -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Category *"
+            android:textColor="#343832"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spCategory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:spinnerMode="dropdown" />
+
+        <!-- COLOR AND SEASON -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Color *"
+                    android:textColor="#343832"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input_field"
+                    android:paddingStart="8dp"
+                    android:spinnerMode="dropdown" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Season *"
+                    android:textColor="#343832"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spSeason"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input_field"
+                    android:paddingStart="8dp"
+                    android:spinnerMode="dropdown" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- OCCASION -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Occasion *"
+            android:textColor="#343832"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spOccasion"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingStart="10dp"
+            android:spinnerMode="dropdown" />
+
+        <!-- OPTIONAL NOTES -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Notes (Optional)"
+            android:textColor="#343832"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etNotes"
+            android:layout_width="match_parent"
+            android:layout_height="75dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:padding="12dp"
+            android:gravity="top"
+            android:hint="Fabric, styling ideas, etc."
+            android:textSize="13sp"
+            android:textColor="#343832"
+            android:textColorHint="#6E746B"
+            android:inputType="textMultiLine"
+            android:maxLength="300" />
+
+        <!-- SAVE BUTTON -->
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSaveClothing"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_primary_button"
+            android:backgroundTint="@null"
+            android:text="Save Clothing  →"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Build a wardrobe that feels like you."
+            android:fontFamily="serif"
+            android:textStyle="italic"
+            android:textSize="12sp"
+            android:textColor="#6E746B" />
+
+    </LinearLayout>
+
+</ScrollView>

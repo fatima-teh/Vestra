@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Main Vestra Theme -->
+
+    <style name="Theme.Vestra"
+        parent="Theme.Material3.Light.NoActionBar">
+
+        <item name="colorPrimary">@color/dark_sage</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <item name="colorSecondary">@color/beige</item>
+        <item name="colorOnSecondary">@color/charcoal</item>
+
+        <item name="android:windowBackground">@color/warm_ivory</item>
+        <item name="android:statusBarColor">@color/warm_ivory</item>
+        <item name="android:navigationBarColor">@color/warm_ivory</item>
+
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/dark_sage</item>
+
+    </style>
+
+    <!-- Premium Splash Screen Theme -->
+
+    <style name="Theme.Vestra.Starting"
+        parent="Theme.SplashScreen">
+
+        <item name="windowSplashScreenBackground">
+            @color/warm_ivory
+        </item>
+
+        <item name="windowSplashScreenAnimatedIcon">
+            @drawable/ic_splash_logo
+        </item>
+
+        <item name="postSplashScreenTheme">
+            @style/Theme.Vestra
+        </item>
+
+    </style>
+
+</resources>

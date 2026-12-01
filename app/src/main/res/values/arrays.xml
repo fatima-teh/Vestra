@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="clothing_categories">
+        <item>Tops</item>
+        <item>Bottoms</item>
+        <item>Shoes</item>
+        <item>Accessories</item>
+        <item>Dresses</item>
+    </string-array>
+
+    <string-array name="clothing_colors">
+        <item>White</item>
+        <item>Black</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Red</item>
+        <item>Pink</item>
+        <item>Beige</item>
+        <item>Brown</item>
+        <item>Gray</item>
+        <item>Purple</item>
+        <item>Yellow</item>
+        <item>Orange</item>
+    </string-array>
+
+    <string-array name="clothing_types">
+        <item>Shirt</item>
+        <item>T-Shirt</item>
+        <item>Jeans</item>
+        <item>Trousers</item>
+        <item>Dress</item>
+        <item>Sneakers</item>
+        <item>Bag</item>
+    </string-array>
+
+    <string-array name="clothing_seasons">
+        <item>Summer</item>
+        <item>Winter</item>
+        <item>Spring</item>
+        <item>Autumn</item>
+    </string-array>
+
+    <string-array name="clothing_occasions">
+        <item>University</item>
+        <item>Casual</item>
+        <item>Office</item>
+        <item>Formal</item>
+        <item>Party</item>
+        <item>Traditional</item>
+    </string-array>
+
+</resources>
