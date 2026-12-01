@@ -34,6 +34,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
 import org.json.JSONArray;
@@ -1697,7 +1698,19 @@ public class HomeActivity extends AppCompatActivity {
     private void deleteClothing(
             JSONObject item) {
 
+        if (!checkAccount()) return;
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+        String uid = user.getUid();
         String id = item.optString("id");
+        if (id.isEmpty() || id.contains("/")) {
+            message("Invalid clothing ID");
+            return;
+        }
+        if (isUsedInOutfit(id)) {
+            message("Remove the saved outfit before deleting this clothing.");
+            return;
+        }
 
         JSONArray updated = new JSONArray();
 
@@ -1744,7 +1757,17 @@ public class HomeActivity extends AppCompatActivity {
 
             renderWardrobe();
 
-            message("Clothing deleted");
+            message("Clothing deleted locally. Syncing...");
+            FirebaseFirestore.getInstance().collection("users")
+                    .document(uid).collection("wardrobe").document(id)
+                    .delete()
+                    .addOnSuccessListener(unused -> {
+                        if (!isFinishing()) message("Clothing deleted from Firestore");
+                    })
+                    .addOnFailureListener(error -> {
+                        android.util.Log.e("VestraFirestore", "Clothing deletion sync failed", error);
+                        if (!isFinishing()) message("Deleted locally, but cloud deletion failed.");
+                    });
 
         } else {
 
