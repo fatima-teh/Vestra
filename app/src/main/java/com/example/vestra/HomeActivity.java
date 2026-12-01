@@ -258,6 +258,94 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+    // Explicit, non-destructive import and refresh for the original local owner.
+    private boolean wardrobeSyncRunning = false;
+
+    private void syncWardrobe() {
+        if (wardrobeSyncRunning) { message("Cloud sync already running"); return; }
+        if (!checkAccount()) return;
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+        String uid = user.getUid();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        com.google.firebase.firestore.CollectionReference ref = db.collection("users")
+                .document(uid).collection("wardrobe");
+        SharedPreferences prefs = getSharedPreferences("VestraWardrobe", MODE_PRIVATE);
+        final String original = prefs.getString("clothingItems", "[]");
+        final JSONArray local;
+        try { local = new JSONArray(original); }
+        catch (Exception e) { message("Unable to read local wardrobe"); return; }
+        AlertDialog progress = new AlertDialog.Builder(this)
+                .setTitle("Syncing wardrobe")
+                .setMessage("Connecting to Firestore. Your local photos will be kept.")
+                .setCancelable(false).create();
+        progress.setButton(AlertDialog.BUTTON_NEGATIVE, "Close", (d, w) -> {});
+        progress.show();
+        wardrobeSyncRunning = true;
+        java.util.ArrayList<com.google.android.gms.tasks.Task<?>> writes = new java.util.ArrayList<>();
+        for (int i = 0; i < local.length(); i++) {
+            JSONObject item = local.optJSONObject(i);
+            if (item == null) continue;
+            String id = item.optString("id");
+            if (id.isEmpty() || id.contains("/")) continue;
+            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            for (String key : new String[]{"id", "name", "category", "color", "season", "occasion", "notes"}) {
+                data.put(key, item.optString(key));
+            }
+            data.put("updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
+            com.google.firebase.firestore.DocumentReference doc = ref.document(id);
+            writes.add(db.runTransaction(transaction -> {
+                if (!transaction.get(doc).exists()) transaction.set(doc, data);
+                return null;
+            }));
+        }
+        com.google.android.gms.tasks.Tasks.whenAll(writes)
+                .continueWithTask(task -> {
+                    if (!task.isSuccessful()) throw task.getException();
+                    return ref.get(com.google.firebase.firestore.Source.SERVER);
+                }).addOnCompleteListener(task -> {
+                    wardrobeSyncRunning = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    boolean stillOpen = progress.isShowing();
+                    progress.dismiss();
+                    FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
+                    if (!stillOpen || current == null || !uid.equals(current.getUid())) return;
+                    if (!task.isSuccessful()) { message("Cloud sync failed. Local wardrobe kept."); return; }
+                    if (!original.equals(prefs.getString("clothingItems", "[]"))) {
+                        message("Wardrobe changed during sync. Please sync again."); return;
+                    }
+                    try {
+                        java.util.LinkedHashMap<String, JSONObject> merged = new java.util.LinkedHashMap<>();
+                        for (int i = 0; i < local.length(); i++) {
+                            JSONObject item = local.optJSONObject(i);
+                            if (item != null) merged.put(item.optString("id"), item);
+                        }
+                        for (com.google.firebase.firestore.QueryDocumentSnapshot doc : task.getResult()) {
+                            JSONObject item = merged.get(doc.getId());
+                            if (item == null) item = new JSONObject();
+                            item.put("id", doc.getId());
+                            for (String key : new String[]{"name", "category", "color", "season", "occasion", "notes"}) {
+                                String value = doc.getString(key);
+                                if (value != null) item.put(key, value);
+                            }
+                            if (!item.has("imagePath")) item.put("imagePath", "");
+                            merged.put(doc.getId(), item);
+                        }
+                        JSONArray result = new JSONArray();
+                        for (JSONObject item : merged.values()) result.put(item);
+                        if (!prefs.edit().putString("clothingItems", result.toString()).commit()) {
+                            message("Unable to save cloud wardrobe locally"); return;
+                        }
+                        loadData();
+                        showScreen(selectedTab);
+                        message("Wardrobe synced with Firestore");
+                    } catch (Exception e) {
+                        android.util.Log.e("VestraFirestore", "Wardrobe import failed", e);
+                        message("Unable to import cloud wardrobe. Local data kept.");
+                    }
+                });
+    }
+
     private int getFavoriteCount() {
 
         int count = 0;
@@ -954,6 +1042,11 @@ public class HomeActivity extends AppCompatActivity {
         );
 
         space(contentContainer, 14);
+
+        TextView cloudSync = button("Sync Wardrobe with Cloud", LIGHT_SAGE, SAGE);
+        cloudSync.setOnClickListener(v -> syncWardrobe());
+        contentContainer.addView(cloudSync);
+        space(contentContainer, 12);
 
         // SEARCH BAR
 
