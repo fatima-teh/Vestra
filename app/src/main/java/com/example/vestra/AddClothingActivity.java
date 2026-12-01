@@ -25,6 +25,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldValue;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -138,6 +145,12 @@ public class AddClothingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
+
+        if (!hasLocalOwnerAccess()) {
+            showMessage("Please sign in with your original account.");
+            finish();
+            return;
+        }
 
         setContentView(R.layout.activity_add_clothing);
 
@@ -455,6 +468,12 @@ public class AddClothingActivity extends AppCompatActivity {
 
     private void saveClothing() {
 
+        if (!hasLocalOwnerAccess()) {
+            showMessage("Your session has changed. Please sign in again.");
+            finish();
+            return;
+        }
+
         if (!validateInputs()) {
 
             return;
@@ -592,6 +611,10 @@ public class AddClothingActivity extends AppCompatActivity {
                             : "Clothing updated successfully!"
             );
 
+            // Keep the existing local wardrobe working while cloud integration
+            // is introduced. Do not send device-specific file paths to Firestore.
+            syncClothingMetadata(item);
+
             setResult(RESULT_OK);
 
             finish();
@@ -608,6 +631,46 @@ public class AddClothingActivity extends AppCompatActivity {
             );
 
             btnSaveClothing.setEnabled(true);
+        }
+    }
+
+    private boolean hasLocalOwnerAccess() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String owner = getSharedPreferences("VestraLocalOwner", MODE_PRIVATE)
+                .getString("uid", "");
+        return user != null && user.getUid().equals(owner);
+    }
+
+    // Phase one: mirror newly added and edited clothing metadata to Firestore.
+    // Existing local data stays intact; cloud reads, deletes and photo sync
+    // will be implemented separately.
+    private void syncClothingMetadata(JSONObject item) {
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null || !hasLocalOwnerAccess()) {
+                showMessage("Saved locally. Cloud sync requires sign-in.");
+                return;
+            }
+            Map<String, Object> data = new HashMap<>();
+            for (String key : new String[]{"id", "name", "category", "color",
+                    "season", "occasion", "notes"}) {
+                data.put(key, item.optString(key));
+            }
+            data.put("updatedAt", FieldValue.serverTimestamp());
+            android.content.Context context = getApplicationContext();
+            FirebaseFirestore.getInstance().collection("users")
+                    .document(user.getUid()).collection("wardrobe")
+                    .document(item.optString("id")).set(data)
+                    .addOnSuccessListener(unused -> Toast.makeText(context,
+                            "Clothing synced to Firestore", Toast.LENGTH_SHORT).show())
+                    .addOnFailureListener(error -> {
+                        android.util.Log.e("VestraFirestore", "Clothing sync failed", error);
+                        Toast.makeText(context, "Saved locally. Cloud sync failed.",
+                                Toast.LENGTH_LONG).show();
+                    });
+        } catch (Exception error) {
+            android.util.Log.e("VestraFirestore", "Unable to start clothing sync", error);
+            showMessage("Saved locally. Cloud sync unavailable.");
         }
     }
 
