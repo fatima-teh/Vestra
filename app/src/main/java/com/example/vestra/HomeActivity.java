@@ -365,9 +365,15 @@ public class HomeActivity extends AppCompatActivity {
                         if (!prefs.edit().putString("clothingItems", result.toString()).commit()) {
                             message("Unable to save cloud wardrobe locally"); return;
                         }
-                        loadData();
-                        showScreen(selectedTab);
-                        message("Wardrobe synced with Firestore");
+                        OutfitSyncHelper.syncOutfits(HomeActivity.this, uid, (success, msg) -> {
+                            loadData();
+                            showScreen(selectedTab);
+                            if (success) {
+                                message("Wardrobe & Outfits synced with Firestore");
+                            } else {
+                                message("Wardrobe synced, but outfit sync failed: " + msg);
+                            }
+                        });
                     } catch (Exception e) {
                         Log.e("VestraFirestore", "Wardrobe import failed", e);
                         message("Unable to import cloud wardrobe. Local data kept.");
@@ -2095,7 +2101,10 @@ public class HomeActivity extends AppCompatActivity {
                 JSONObject item = current.optJSONObject(i);
                 if (item != null && id.equals(item.optString("id"))) {
                     item.put(key, value);
-                    if (persistOutfits(current)) message(success);
+                    if (persistOutfits(current)) {
+                        message(success);
+                        OutfitSyncHelper.updateOutfitInFirestore(uid, id, key, value);
+                    }
                     return;
                 }
             }
@@ -2121,8 +2130,10 @@ public class HomeActivity extends AppCompatActivity {
                         if (item != null && id.equals(item.optString("id"))) found = true;
                         else if (item != null) updated.put(item);
                     }
-                    if (found && persistOutfits(updated)) message("Outfit deleted");
-                    else if (!found) message("Outfit not found");
+                    if (found && persistOutfits(updated)) {
+                        message("Outfit deleted");
+                        OutfitSyncHelper.deleteOutfitFromFirestore(this, uid, id);
+                    } else if (!found) message("Outfit not found");
                 }).show();
     }
 

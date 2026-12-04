@@ -1354,6 +1354,8 @@ public class StyleAIActivity extends AppCompatActivity {
 
                 message("Outfit saved successfully!");
 
+                OutfitSyncHelper.syncOutfitToFirestore(uid, object);
+
                 return true;
             }
 
