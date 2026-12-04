@@ -6,9 +6,14 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
@@ -18,6 +23,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -34,7 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class StyleAIActivity extends AppCompatActivity {
+public class StyleAIActivity extends AppCompatActivity implements SensorEventListener {
 
     private final int IVORY = Color.parseColor("#F7F4EE");
     private final int BEIGE = Color.parseColor("#DED5C7");
@@ -410,6 +419,31 @@ public class StyleAIActivity extends AppCompatActivity {
                 )
         );
 
+        space(dynamicContent, 12);
+
+        LinearLayout shakeCard = vertical();
+        shakeCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        shakeCard.setBackground(rounded(LIGHT_SAGE, 16));
+        shakeCard.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout row = horizontal();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView phoneIcon = text("📳", 26, SAGE, false);
+        row.addView(phoneIcon);
+
+        LinearLayout details = vertical();
+        details.setPadding(dp(10), 0, 0, 0);
+        details.addView(text("Shake to Style", 14, CHARCOAL, true));
+        space(details, 3);
+        details.addView(text("Shake your phone or tap here to discover a new look.", 12, MUTED, false));
+        row.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+
+        shakeCard.addView(row);
+        shakeCard.setOnClickListener(v -> shakeToStyle());
+        dynamicContent.addView(shakeCard);
+
+        space(dynamicContent, 12);
+
         dynamicContent.addView(info);
     }
 
@@ -548,7 +582,7 @@ public class StyleAIActivity extends AppCompatActivity {
 
         } catch (Exception e) {
 
-            android.util.Log.e(
+            Log.e(
                     "VestraAI",
                     "Generation failed",
                     e
@@ -1427,8 +1461,8 @@ public class StyleAIActivity extends AppCompatActivity {
 
         styleScroll.post(() -> {
 
-            android.graphics.Rect rect =
-                    new android.graphics.Rect();
+            Rect rect =
+                    new Rect();
 
             resultContainer.getDrawingRect(rect);
 
@@ -1680,6 +1714,123 @@ public class StyleAIActivity extends AppCompatActivity {
         }
 
         return null;
+    }
+
+    // =====================================
+    // SHAKE TO STYLE SENSOR LISTENER
+    // =====================================
+
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
+    private long lastShakeTime = 0;
+    private float lastX = 0, lastY = 0, lastZ = 0;
+    private boolean sensorInitialized = false;
+    private int currentOutfitIndex = 0;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sensorManager != null) {
+            accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (accelerometer != null) {
+                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+            }
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(this);
+        }
+    }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+            float x = event.values[0];
+            float y = event.values[1];
+            float z = event.values[2];
+
+            if (!sensorInitialized) {
+                lastX = x;
+                lastY = y;
+                lastZ = z;
+                sensorInitialized = true;
+            } else {
+                float deltaX = Math.abs(lastX - x);
+                float deltaY = Math.abs(lastY - y);
+                float deltaZ = Math.abs(lastZ - z);
+
+                if ((deltaX > 4.0f && deltaY > 4.0f) || (deltaX > 4.0f && deltaZ > 4.0f) || (deltaY > 4.0f && deltaZ > 4.0f)) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastShakeTime > 2000) { // 2-second cooldown
+                        lastShakeTime = now;
+                        shakeToStyle();
+                    }
+                }
+                lastX = x;
+                lastY = y;
+                lastZ = z;
+            }
+        }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+    }
+
+    private void shakeToStyle() {
+        if (!manualMode) {
+            if (!loadWardrobe()) return;
+            if (wardrobe.isEmpty()) {
+                showWardrobeMessage("Your wardrobe is empty", "Please add clothing items first.");
+                return;
+            }
+
+            List<Outfit> outfits = RecommendationEngine.generateOutfits(
+                    wardrobe, selectedOccasion, selectedSeason
+            );
+
+            if (outfits == null || outfits.isEmpty()) {
+                showWardrobeMessage("More clothing needed", "Add at least one Top and one Bottom, or a complete Dress / Traditional outfit.");
+                return;
+            }
+
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        v.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                        v.vibrate(60);
+                    }
+                }
+            } catch (Exception ignored) {}
+
+            if (outfits.size() > 1) {
+                currentOutfitIndex = (currentOutfitIndex + 1) % outfits.size();
+            } else {
+                currentOutfitIndex = 0;
+            }
+
+            Outfit selectedOutfit = outfits.get(currentOutfitIndex);
+
+            resultContainer.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                resultContainer.removeAllViews();
+                space(resultContainer, 16);
+                resultContainer.addView(heading("✦ Shake to Style Match", 24));
+                space(resultContainer, 6);
+                resultContainer.addView(text("New look discovered for " + selectedOccasion, 12, MUTED, false));
+                space(resultContainer, 12);
+                resultContainer.addView(outfitCard(selectedOutfit, 1));
+                scrollToResults();
+                resultContainer.setAlpha(0f);
+                resultContainer.animate().alpha(1f).setDuration(250).start();
+            }).start();
+        }
     }
 
     @Override
