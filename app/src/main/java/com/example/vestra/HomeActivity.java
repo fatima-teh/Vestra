@@ -1,5 +1,6 @@
 package com.example.vestra;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
@@ -13,11 +14,14 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.HorizontalScrollView;
 import android.widget.TextView;
@@ -32,17 +36,30 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.Source;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -223,13 +240,22 @@ public class HomeActivity extends AppCompatActivity {
 
     private void loadData() {
 
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            clothingItems = new JSONArray();
+            savedOutfits = new JSONArray();
+            return;
+        }
+        String uid = user.getUid();
+        UserStorageManager.ensureUserStorageAndMigrate(this, uid);
+
         clothingItems = readArray(
-                "VestraWardrobe",
+                UserStorageManager.getWardrobePrefName(uid),
                 "clothingItems"
         );
 
         savedOutfits = readArray(
-                "VestraOutfits",
+                UserStorageManager.getOutfitsPrefName(uid),
                 "savedOutfits"
         );
     }
@@ -268,9 +294,12 @@ public class HomeActivity extends AppCompatActivity {
         if (user == null) return;
         String uid = user.getUid();
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        com.google.firebase.firestore.CollectionReference ref = db.collection("users")
+        CollectionReference ref = db.collection("users")
                 .document(uid).collection("wardrobe");
-        SharedPreferences prefs = getSharedPreferences("VestraWardrobe", MODE_PRIVATE);
+        SharedPreferences prefs = getSharedPreferences(
+                UserStorageManager.getWardrobePrefName(uid),
+                MODE_PRIVATE
+        );
         final String original = prefs.getString("clothingItems", "[]");
         final JSONArray local;
         try { local = new JSONArray(original); }
@@ -282,27 +311,27 @@ public class HomeActivity extends AppCompatActivity {
         progress.setButton(AlertDialog.BUTTON_NEGATIVE, "Close", (d, w) -> {});
         progress.show();
         wardrobeSyncRunning = true;
-        java.util.ArrayList<com.google.android.gms.tasks.Task<?>> writes = new java.util.ArrayList<>();
+        ArrayList<Task<?>> writes = new ArrayList<>();
         for (int i = 0; i < local.length(); i++) {
             JSONObject item = local.optJSONObject(i);
             if (item == null) continue;
             String id = item.optString("id");
             if (id.isEmpty() || id.contains("/")) continue;
-            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            Map<String, Object> data = new HashMap<>();
             for (String key : new String[]{"id", "name", "category", "color", "season", "occasion", "notes"}) {
                 data.put(key, item.optString(key));
             }
-            data.put("updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
-            com.google.firebase.firestore.DocumentReference doc = ref.document(id);
+            data.put("updatedAt", FieldValue.serverTimestamp());
+            DocumentReference doc = ref.document(id);
             writes.add(db.runTransaction(transaction -> {
                 if (!transaction.get(doc).exists()) transaction.set(doc, data);
                 return null;
             }));
         }
-        com.google.android.gms.tasks.Tasks.whenAll(writes)
+        Tasks.whenAll(writes)
                 .continueWithTask(task -> {
                     if (!task.isSuccessful()) throw task.getException();
-                    return ref.get(com.google.firebase.firestore.Source.SERVER);
+                    return ref.get(Source.SERVER);
                 }).addOnCompleteListener(task -> {
                     wardrobeSyncRunning = false;
                     if (isFinishing() || isDestroyed()) return;
@@ -315,12 +344,12 @@ public class HomeActivity extends AppCompatActivity {
                         message("Wardrobe changed during sync. Please sync again."); return;
                     }
                     try {
-                        java.util.LinkedHashMap<String, JSONObject> merged = new java.util.LinkedHashMap<>();
+                        LinkedHashMap<String, JSONObject> merged = new LinkedHashMap<>();
                         for (int i = 0; i < local.length(); i++) {
                             JSONObject item = local.optJSONObject(i);
                             if (item != null) merged.put(item.optString("id"), item);
                         }
-                        for (com.google.firebase.firestore.QueryDocumentSnapshot doc : task.getResult()) {
+                        for (QueryDocumentSnapshot doc : task.getResult()) {
                             JSONObject item = merged.get(doc.getId());
                             if (item == null) item = new JSONObject();
                             item.put("id", doc.getId());
@@ -340,7 +369,7 @@ public class HomeActivity extends AppCompatActivity {
                         showScreen(selectedTab);
                         message("Wardrobe synced with Firestore");
                     } catch (Exception e) {
-                        android.util.Log.e("VestraFirestore", "Wardrobe import failed", e);
+                        Log.e("VestraFirestore", "Wardrobe import failed", e);
                         message("Unable to import cloud wardrobe. Local data kept.");
                     }
                 });
@@ -1121,7 +1150,7 @@ public class HomeActivity extends AppCompatActivity {
 
         categoryScroll.addView(
                 categoryRow,
-                new android.widget.FrameLayout.LayoutParams(
+                new FrameLayout.LayoutParams(
                         -2, -2
                 )
         );
@@ -1823,7 +1852,7 @@ public class HomeActivity extends AppCompatActivity {
 
         SharedPreferences preferences =
                 getSharedPreferences(
-                        "VestraWardrobe",
+                        UserStorageManager.getWardrobePrefName(uid),
                         MODE_PRIVATE
                 );
 
@@ -1858,7 +1887,7 @@ public class HomeActivity extends AppCompatActivity {
                         if (!isFinishing()) message("Clothing deleted from Firestore");
                     })
                     .addOnFailureListener(error -> {
-                        android.util.Log.e("VestraFirestore", "Clothing deletion sync failed", error);
+                        Log.e("VestraFirestore", "Clothing deletion sync failed", error);
                         if (!isFinishing()) message("Deleted locally, but cloud deletion failed.");
                     });
 
@@ -1975,7 +2004,7 @@ public class HomeActivity extends AppCompatActivity {
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(false);
         LinearLayout row = horizontal();
-        scroll.addView(row, new android.widget.FrameLayout.LayoutParams(-2, -2));
+        scroll.addView(row, new FrameLayout.LayoutParams(-2, -2));
         if (ids != null) {
             for (int i = 0; i < ids.length(); i++) {
                 JSONObject item = findClothing(ids.optString(i));
@@ -2039,17 +2068,17 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void chooseOutfitDate(JSONObject outfit) {
-        java.util.Calendar now = java.util.Calendar.getInstance();
-        android.app.DatePickerDialog picker = new android.app.DatePickerDialog(this,
+        Calendar now = Calendar.getInstance();
+        DatePickerDialog picker = new DatePickerDialog(this,
                 (view, year, month, day) -> {
                     String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day);
                     if (selectedTab == 5) { plannerDate = date; plannerYear = year; plannerMonth = month; }
                     updateOutfit(outfit, "plannedDate", date, "Outfit planned for " + date);
-                }, now.get(java.util.Calendar.YEAR), now.get(java.util.Calendar.MONTH), now.get(java.util.Calendar.DAY_OF_MONTH));
-        now.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        now.set(java.util.Calendar.MINUTE, 0);
-        now.set(java.util.Calendar.SECOND, 0);
-        now.set(java.util.Calendar.MILLISECOND, 0);
+                }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+        now.set(Calendar.HOUR_OF_DAY, 0);
+        now.set(Calendar.MINUTE, 0);
+        now.set(Calendar.SECOND, 0);
+        now.set(Calendar.MILLISECOND, 0);
         picker.getDatePicker().setMinDate(now.getTimeInMillis());
         picker.show();
     }
@@ -2057,8 +2086,11 @@ public class HomeActivity extends AppCompatActivity {
     private void updateOutfit(JSONObject outfit, String key, Object value, String success) {
         String id = outfit.optString("id");
         if (id.isEmpty()) { message("Outfit ID missing"); return; }
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+        String uid = user.getUid();
         try {
-            JSONArray current = readArray("VestraOutfits", "savedOutfits");
+            JSONArray current = readArray(UserStorageManager.getOutfitsPrefName(uid), "savedOutfits");
             for (int i = 0; i < current.length(); i++) {
                 JSONObject item = current.optJSONObject(i);
                 if (item != null && id.equals(item.optString("id"))) {
@@ -2078,7 +2110,10 @@ public class HomeActivity extends AppCompatActivity {
                 .setPositiveButton("Delete", (dialog, which) -> {
                     String id = outfit.optString("id");
                     if (id.isEmpty()) { message("Outfit ID missing"); return; }
-                    JSONArray current = readArray("VestraOutfits", "savedOutfits");
+                    FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                    if (user == null) return;
+                    String uid = user.getUid();
+                    JSONArray current = readArray(UserStorageManager.getOutfitsPrefName(uid), "savedOutfits");
                     JSONArray updated = new JSONArray();
                     boolean found = false;
                     for (int i = 0; i < current.length(); i++) {
@@ -2092,7 +2127,10 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private boolean persistOutfits(JSONArray updated) {
-        boolean saved = getSharedPreferences("VestraOutfits", MODE_PRIVATE).edit()
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return false;
+        String uid = user.getUid();
+        boolean saved = getSharedPreferences(UserStorageManager.getOutfitsPrefName(uid), MODE_PRIVATE).edit()
                 .putString("savedOutfits", updated.toString()).commit();
         if (saved) {
             loadData();
@@ -2104,11 +2142,11 @@ public class HomeActivity extends AppCompatActivity {
 
     // SMART OUTFIT CALENDAR — reuses existing plannedDate records.
     private String plannerDate = todayDate();
-    private int plannerYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
-    private int plannerMonth = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH);
+    private int plannerYear = Calendar.getInstance().get(Calendar.YEAR);
+    private int plannerMonth = Calendar.getInstance().get(Calendar.MONTH);
 
     private String todayDate() {
-        return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
     private String dateKey(int year, int month, int day) {
@@ -2138,12 +2176,12 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void changePlannerMonth(int delta) {
-        java.util.Calendar month = java.util.Calendar.getInstance();
+        Calendar month = Calendar.getInstance();
         month.clear();
         month.set(plannerYear, plannerMonth, 1);
-        month.add(java.util.Calendar.MONTH, delta);
-        plannerYear = month.get(java.util.Calendar.YEAR);
-        plannerMonth = month.get(java.util.Calendar.MONTH);
+        month.add(Calendar.MONTH, delta);
+        plannerYear = month.get(Calendar.YEAR);
+        plannerMonth = month.get(Calendar.MONTH);
         plannerDate = dateKey(plannerYear, plannerMonth, 1);
         showScreen(5);
     }
@@ -2158,7 +2196,7 @@ public class HomeActivity extends AppCompatActivity {
         LinearLayout calendarCard = vertical();
         calendarCard.setPadding(dp(10), dp(10), dp(10), dp(10));
         calendarCard.setBackground(bordered(WHITE, 18));
-        java.util.Calendar month = java.util.Calendar.getInstance();
+        Calendar month = Calendar.getInstance();
         month.clear();
         month.set(plannerYear, plannerMonth, 1);
         LinearLayout controls = horizontal();
@@ -2168,7 +2206,7 @@ public class HomeActivity extends AppCompatActivity {
         prev.setContentDescription("Previous month");
         next.setContentDescription("Next month");
         controls.addView(prev, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        TextView title = heading(new java.text.SimpleDateFormat("MMMM yyyy", Locale.US).format(month.getTime()), 20, CHARCOAL);
+        TextView title = heading(new SimpleDateFormat("MMMM yyyy", Locale.US).format(month.getTime()), 20, CHARCOAL);
         title.setGravity(Gravity.CENTER);
         controls.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         controls.addView(next, new LinearLayout.LayoutParams(dp(44), dp(44)));
@@ -2183,8 +2221,8 @@ public class HomeActivity extends AppCompatActivity {
             weekdays.addView(label, new LinearLayout.LayoutParams(0, dp(28), 1));
         }
         calendarCard.addView(weekdays);
-        int offset = (month.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7;
-        int days = month.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+        int offset = (month.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        int days = month.getActualMaximum(Calendar.DAY_OF_MONTH);
         int cells = ((offset + days + 6) / 7) * 7;
         for (int i = 0; i < cells; i += 7) {
             LinearLayout row = horizontal();
@@ -2378,21 +2416,7 @@ public class HomeActivity extends AppCompatActivity {
             returnToLogin();
             return false;
         }
-        SharedPreferences owner = getSharedPreferences("VestraLocalOwner", MODE_PRIVATE);
-        String uid = owner.getString("uid", "");
-        if (uid.isEmpty()) {
-            if (!owner.edit().putString("uid", user.getUid()).commit()) {
-                message("Unable to secure local data. Please sign in again.");
-                FirebaseAuth.getInstance().signOut();
-                returnToLogin();
-                return false;
-            }
-        } else if (!uid.equals(user.getUid())) {
-            message("Use your original test account until cloud storage is ready.");
-            FirebaseAuth.getInstance().signOut();
-            returnToLogin();
-            return false;
-        }
+        UserStorageManager.ensureUserStorageAndMigrate(this, user.getUid());
         return true;
     }
 
@@ -2499,7 +2523,7 @@ public class HomeActivity extends AppCompatActivity {
             row.addView(text(String.valueOf(count), 13, SAGE, true));
             breakdown.addView(row);
             space(breakdown, 5);
-            android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
             bar.setMax(Math.max(1, clothingItems.length()));
             bar.setProgress(count);
             bar.setProgressTintList(ColorStateList.valueOf(SAGE));

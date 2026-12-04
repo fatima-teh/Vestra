@@ -146,11 +146,13 @@ public class AddClothingActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
 
-        if (!hasLocalOwnerAccess()) {
-            showMessage("Please sign in with your original account.");
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            showMessage("Please sign in with your account.");
             finish();
             return;
         }
+        UserStorageManager.ensureUserStorageAndMigrate(this, user.getUid());
 
         setContentView(R.layout.activity_add_clothing);
 
@@ -468,11 +470,14 @@ public class AddClothingActivity extends AppCompatActivity {
 
     private void saveClothing() {
 
-        if (!hasLocalOwnerAccess()) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
             showMessage("Your session has changed. Please sign in again.");
             finish();
             return;
         }
+        String uid = user.getUid();
+        UserStorageManager.ensureUserStorageAndMigrate(this, uid);
 
         if (!validateInputs()) {
 
@@ -487,7 +492,7 @@ public class AddClothingActivity extends AppCompatActivity {
 
             SharedPreferences preferences =
                     getSharedPreferences(
-                            "VestraWardrobe",
+                            UserStorageManager.getWardrobePrefName(uid),
                             MODE_PRIVATE
                     );
 
@@ -636,9 +641,7 @@ public class AddClothingActivity extends AppCompatActivity {
 
     private boolean hasLocalOwnerAccess() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        String owner = getSharedPreferences("VestraLocalOwner", MODE_PRIVATE)
-                .getString("uid", "");
-        return user != null && user.getUid().equals(owner);
+        return user != null;
     }
 
     // Phase one: mirror newly added and edited clothing metadata to Firestore.
@@ -680,10 +683,12 @@ public class AddClothingActivity extends AppCompatActivity {
             Uri uri,
             String id) throws Exception {
 
-        File folder = new File(
-                getFilesDir(),
-                "wardrobe_images"
-        );
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            throw new Exception("Sign-in required to save clothing images.");
+        }
+        String uid = currentUser.getUid();
+        File folder = UserStorageManager.getUserImageFolder(this, uid);
 
         if (!folder.exists() && !folder.mkdirs()) {
 
@@ -738,9 +743,17 @@ public class AddClothingActivity extends AppCompatActivity {
 
         try {
 
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                showMessage("Please sign in to view clothing.");
+                finish();
+                return;
+            }
+            String uid = user.getUid();
+
             SharedPreferences preferences =
                     getSharedPreferences(
-                            "VestraWardrobe",
+                            UserStorageManager.getWardrobePrefName(uid),
                             MODE_PRIVATE
                     );
 

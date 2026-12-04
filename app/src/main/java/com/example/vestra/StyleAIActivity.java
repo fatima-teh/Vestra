@@ -24,6 +24,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -218,9 +221,17 @@ public class StyleAIActivity extends AppCompatActivity {
 
         try {
 
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                showError("Session Error", "Please sign in.");
+                return false;
+            }
+            String uid = user.getUid();
+            UserStorageManager.ensureUserStorageAndMigrate(this, uid);
+
             SharedPreferences preferences =
                     getSharedPreferences(
-                            "VestraWardrobe",
+                            UserStorageManager.getWardrobePrefName(uid),
                             MODE_PRIVATE
                     );
 
@@ -1282,9 +1293,16 @@ public class StyleAIActivity extends AppCompatActivity {
 
         try {
 
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                showError("Save Error", "Please sign in.");
+                return false;
+            }
+            String uid = user.getUid();
+
             SharedPreferences preferences =
                     getSharedPreferences(
-                            "VestraOutfits",
+                            UserStorageManager.getOutfitsPrefName(uid),
                             MODE_PRIVATE
                     );
 
