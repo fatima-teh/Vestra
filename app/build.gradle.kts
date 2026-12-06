@@ -46,6 +46,9 @@ dependencies {
     // Vestra Splash Screen
     implementation("androidx.core:core-splashscreen:1.2.0")
 
+    // AndroidX WebKit for WebViewAssetLoader
+    implementation("androidx.webkit:webkit:1.12.0")
+
     // Rounded Cards
     implementation("androidx.cardview:cardview:1.0.0")
 
@@ -54,9 +57,15 @@ dependencies {
 
     // Firebase Authentication
     implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
 
     // Firebase Firestore Database
     implementation("com.google.firebase:firebase-firestore")
+
+    // Google Filament 3D Rendering & gltfio
+    implementation("com.google.android.filament:filament-android:1.81.0")
+    implementation("com.google.android.filament:gltfio-android:1.81.0")
+    implementation("com.google.android.filament:filament-utils-android:1.81.0")
 
     // Testing Dependencies
     testImplementation(libs.junit)

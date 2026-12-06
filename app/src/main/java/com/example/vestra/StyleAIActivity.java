@@ -419,6 +419,12 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
                 )
         );
 
+        TextView btn3D = button("✦ Open 3D Dressing Room Prototype", SAGE, WHITE);
+        btn3D.setOnClickListener(v -> {
+            Intent intent = new Intent(StyleAIActivity.this, SmartDressingRoomActivity.class);
+            startActivity(intent);
+        });
+        dynamicContent.addView(btn3D);
         space(dynamicContent, 12);
 
         LinearLayout shakeCard = vertical();

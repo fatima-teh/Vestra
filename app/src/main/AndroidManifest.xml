@@ -21,6 +21,24 @@
             android:name=".VirtualTryOnActivity"
             android:exported="false" />
 
+        <!-- 3D Dressing Room Prototype -->
+
+        <activity
+            android:name=".Filament3DActivity"
+            android:exported="false" />
+
+        <!-- WebGL 3D Dressing Room -->
+
+        <activity
+            android:name=".WebView3DActivity"
+            android:exported="false" />
+
+        <!-- Smart 3D Dressing Room -->
+
+        <activity
+            android:name=".SmartDressingRoomActivity"
+            android:exported="false" />
+
         <!-- AI Style Studio -->
 
         <activity
