@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VESTRA 3D Dressing Room</title>
+    <style>
+        body { margin: 0; background-color: #F7F4EE; overflow: hidden; font-family: sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; display: block; }
+        #error-overlay { position: absolute; top: 70px; left: 20px; right: 20px; background: rgba(229, 62, 62, 0.95); color: white; padding: 12px; border-radius: 8px; font-size: 13px; display: none; z-index: 10; word-break: break-all; max-height: 40vh; overflow-y: auto; }
+        #loading-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #596B53; font-size: 16px; font-weight: bold; z-index: 5; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="error-overlay"></div>
+    <div id="loading-overlay">Initializing WebGL & Testing Cube...</div>
+    <div id="canvas-container"></div>
+
+    <script src="js/three.min.js"></script>
+    <script src="js/GLTFLoader.js"></script>
+    <script src="js/OrbitControls.js"></script>
+    <script>
+        let scene, camera, renderer, controls, avatarModel, testCube;
+        const errorOverlay = document.getElementById('error-overlay');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        function showError(msg) {
+            errorOverlay.style.display = 'block';
+            errorOverlay.innerText = "Diagnosis Error: " + msg;
+            console.error(msg);
+        }
+
+        try {
+            if (typeof THREE === 'undefined') throw new Error("THREE is not defined");
+            if (typeof THREE.GLTFLoader === 'undefined') throw new Error("THREE.GLTFLoader is not defined");
+            if (typeof THREE.OrbitControls === 'undefined') throw new Error("THREE.OrbitControls is not defined");
+
+            init();
+            animate();
+        } catch (e) {
+            showError(e.message);
+        }
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xF7F4EE);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 1.4, 3.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(0, 1.0, 0);
+            controls.update();
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffaed, 1.5);
+            dirLight.position.set(2, 4, 3);
+            scene.add(dirLight);
+
+            // 1. Render temporary test cube to confirm WebGL works
+            const cubeGeo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const cubeMat = new THREE.MeshStandardMaterial({ color: 0x596B53 });
+            testCube = new THREE.Mesh(cubeGeo, cubeMat);
+            testCube.position.set(0, 1.0, 0);
+            scene.add(testCube);
+
+            loadingOverlay.innerText = "Fetching avatar.glb via WebViewAssetLoader...";
+
+            // 2. Fetch avatar.glb via local HTTPS origin
+            fetch('avatar.glb')
+                .then(res => {
+                    console.log("GLB Fetch Status:", res.status, res.statusText);
+                    if (!res.ok) throw new Error("HTTP " + res.status + " " + res.statusText);
+                    return res.arrayBuffer();
+                })
+                .then(buffer => {
+                    console.log("GLB ArrayBuffer byteLength:", buffer.byteLength);
+                    if (buffer.byteLength < 100) throw new Error("GLB file too small or empty (" + buffer.byteLength + " bytes)");
+
+                    const dataView = new DataView(buffer);
+                    const magic = dataView.getUint32(0, true);
+                    const version = dataView.getUint32(4, true);
+                    const length = dataView.getUint32(8, true);
+                    console.log("GLB Magic:", magic.toString(16), "Version:", version, "Length:", length);
+
+                    if (magic !== 0x46546C67) throw new Error("Invalid GLB magic header: " + magic.toString(16));
+
+                    loadingOverlay.innerText = "Parsing GLTF geometry & materials...";
+
+                    const loader = new THREE.GLTFLoader();
+                    loader.parse(buffer, '', function (gltf) {
+                        if (testCube) {
+                            scene.remove(testCube);
+                            testCube.geometry.dispose();
+                            testCube.material.dispose();
+                            testCube = null;
+                        }
+
+                        avatarModel = gltf.scene;
+
+                        const box = new THREE.Box3().setFromObject(avatarModel);
+                        const center = box.getCenter(new THREE.Vector3());
+                        const size = box.getSize(new THREE.Vector3());
+                        console.log("Model Bounding Box Center:", center, "Size:", size);
+
+                        avatarModel.position.x -= center.x;
+                        avatarModel.position.y -= center.y - (size.y / 2);
+                        avatarModel.position.z -= center.z;
+
+                        scene.add(avatarModel);
+                        loadingOverlay.style.display = 'none';
+                    }, function (parseErr) {
+                        showError("GLTFLoader.parse error: " + (parseErr.message || parseErr));
+                    });
+                })
+                .catch(err => {
+                    showError("GLB Fetch/Load error: " + err.message);
+                });
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (testCube) {
+                testCube.rotation.y += 0.02;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function setGarmentColor(part, r, g, b) {
+            if (!avatarModel) {
+                console.warn("avatarModel not loaded yet");
+                return;
+            }
+            let updatedCount = 0;
+            avatarModel.traverse(function (child) {
+                if (child.isMesh && child.material) {
+                    const name = child.material.name ? child.material.name.toLowerCase() : '';
+                    let match = false;
+                    if (part === 'top' && (name.includes('shirt') || name.includes('top') || name.includes('shirt_material') || name.includes('suit'))) {
+                        match = true;
+                    } else if (part === 'bottom' && (name.includes('trousers') || name.includes('pants') || name.includes('bottom') || name.includes('trousers_material'))) {
+                        match = true;
+                    } else if (part === 'shoes' && (name.includes('shoe') || name.includes('shoes_material'))) {
+                        match = true;
+                    } else if (part === 'skin' && (name.includes('body') || name.includes('skin'))) {
+                        match = true;
+                    } else if (part === 'hair' && (name.includes('hair') || name.includes('short04'))) {
+                        match = true;
+                    }
+
+                    if (match) {
+                        child.material.color.setRGB(r, g, b);
+                        child.material.needsUpdate = true;
+                        updatedCount++;
+                    }
+                }
+            });
+            console.log("Updated " + updatedCount + " meshes for part: " + part);
+        }
+    </script>
+</body>
+</html>
