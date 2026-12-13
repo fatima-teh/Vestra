@@ -11,13 +11,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="16dp">
 
         <!-- VESTRA BRANDING -->
 
         <ImageView
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="center_horizontal"
             android:src="@drawable/ic_vestra_logo"
             android:contentDescription="Vestra logo" />
@@ -28,26 +28,26 @@
             android:gravity="center"
             android:text="VESTRA"
             android:textColor="@color/charcoal"
-            android:textSize="34sp"
+            android:textSize="28sp"
             android:fontFamily="serif"
             android:letterSpacing="0.18" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="2dp"
             android:gravity="center"
             android:text="YOUR STYLE. YOUR STORY."
             android:textColor="@color/dark_sage"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:letterSpacing="0.14" />
 
-        <!-- PREMIUM FASHION BANNER -->
+        <!-- PREMIUM FASHION BANNER (Compact for responsiveness) -->
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="125dp"
-            android:layout_marginTop="22dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_rounded_card"
             android:clipToOutline="true">
 
@@ -64,11 +64,11 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="24dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_rounded_card"
             android:orientation="horizontal"
-            android:padding="4dp">
+            android:padding="3dp">
 
             <TextView
                 android:id="@+id/tabLogin"
@@ -79,7 +79,7 @@
                 android:gravity="center"
                 android:text="Sign In"
                 android:textColor="@color/white"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:fontFamily="sans-serif-medium"
                 android:clickable="true"
                 android:focusable="true" />
@@ -92,7 +92,7 @@
                 android:gravity="center"
                 android:text="Sign Up"
                 android:textColor="@color/charcoal"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:fontFamily="sans-serif-medium"
                 android:clickable="true"
                 android:focusable="true" />
@@ -105,20 +105,20 @@
             android:id="@+id/tvAuthTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="12dp"
             android:text="Welcome back."
             android:fontFamily="serif"
             android:textColor="@color/charcoal"
-            android:textSize="32sp" />
+            android:textSize="24sp" />
 
         <TextView
             android:id="@+id/tvAuthSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="2dp"
             android:text="Your wardrobe is waiting for you."
             android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:textSize="12sp" />
 
         <!-- NAME FIELD: SIGNUP ONLY -->
 
@@ -126,7 +126,7 @@
             android:id="@+id/nameContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="10dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -137,21 +137,23 @@
                 android:text="Full Name"
                 android:textColor="@color/charcoal"
                 android:fontFamily="sans-serif-medium"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_field"
                 android:hint="Enter your full name"
                 android:textColor="@color/charcoal"
                 android:textColorHint="@color/text_secondary"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:inputType="textPersonName"
                 android:autofillHints="name"
-                android:singleLine="true" />
+                android:singleLine="true"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
         </LinearLayout>
 
@@ -160,52 +162,56 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="10dp"
             android:labelFor="@id/etEmail"
             android:text="Email Address"
             android:textColor="@color/charcoal"
             android:fontFamily="sans-serif-medium"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <EditText
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_input_field"
             android:hint="Enter your email address"
             android:textColor="@color/charcoal"
             android:textColorHint="@color/text_secondary"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:inputType="textEmailAddress"
             android:autofillHints="emailAddress"
-            android:singleLine="true" />
+            android:singleLine="true"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
 
         <!-- PASSWORD FIELD -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="10dp"
             android:labelFor="@id/etPassword"
             android:text="Password"
             android:textColor="@color/charcoal"
             android:fontFamily="sans-serif-medium"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <EditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_input_field"
             android:hint="Enter your password"
             android:textColor="@color/charcoal"
             android:textColorHint="@color/text_secondary"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:inputType="textPassword"
             android:autofillHints="password"
-            android:singleLine="true" />
+            android:singleLine="true"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
 
         <!-- CONFIRM PASSWORD: SIGNUP ONLY -->
 
@@ -213,7 +219,7 @@
             android:id="@+id/confirmContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="10dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -224,52 +230,56 @@
                 android:text="Confirm Password"
                 android:textColor="@color/charcoal"
                 android:fontFamily="sans-serif-medium"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/etConfirmPassword"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_field"
                 android:hint="Re-enter your password"
                 android:textColor="@color/charcoal"
                 android:textColorHint="@color/text_secondary"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:inputType="textPassword"
                 android:importantForAutofill="no"
-                android:singleLine="true" />
+                android:singleLine="true"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
         </LinearLayout>
 
-        <!-- PASSWORD OPTIONS -->
+        <!-- PASSWORD OPTIONS & KEEP LOGGED IN -->
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
             <CheckBox
                 android:id="@+id/cbShowPassword"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
                 android:buttonTint="@color/dark_sage"
                 android:text="Show password"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/tvForgotPassword"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
+                android:layout_height="36dp"
                 android:gravity="center"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
                 android:text="Forgot Password?"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="@color/dark_sage"
                 android:clickable="true"
@@ -277,18 +287,49 @@
 
         </LinearLayout>
 
+        <CheckBox
+            android:id="@+id/cbKeepLoggedIn"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="2dp"
+            android:buttonTint="@color/dark_sage"
+            android:checked="true"
+            android:text="Keep me logged in"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
         <!-- PRIMARY AUTH BUTTON -->
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnAuth"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="20dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_primary_button"
             android:backgroundTint="@null"
             android:text="Sign In  →"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="15sp"
+            android:textAllCaps="false"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null" />
+
+        <!-- CONTINUE WITH GOOGLE BUTTON -->
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnGoogleAuth"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_field"
+            android:drawableStart="@drawable/ic_google"
+            android:drawablePadding="12dp"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Continue with Google"
+            android:textColor="@color/charcoal"
+            android:textSize="14sp"
             android:textAllCaps="false"
             android:fontFamily="sans-serif-medium"
             android:stateListAnimator="@null" />
@@ -298,34 +339,27 @@
         <TextView
             android:id="@+id/tvSwitchMode"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="New to Vestra? Create an account"
             android:textColor="@color/dark_sage"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
             android:clickable="true"
             android:focusable="true" />
 
         <!-- MINIMAL FOOTER -->
 
-        <View
-            android:layout_width="40dp"
-            android:layout_height="1dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:background="@color/terracotta" />
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center"
             android:text="Intelligent style. Effortless living."
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:fontFamily="serif"
             android:textStyle="italic" />
 

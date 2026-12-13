@@ -1,26 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="288dp"
-    android:height="288dp"
-    android:viewportWidth="288"
-    android:viewportHeight="288">
-
-    <path
-        android:fillColor="#E8EDE5"
-        android:pathData="M144,55 A89,89 0,1 1,144 233 A89,89 0,1 1,144 55" />
-
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#899582"
-        android:strokeWidth="1.5"
-        android:pathData="M144,65 A79,79 0,1 1,144 223 A79,79 0,1 1,144 65" />
-
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#596B53"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M129,112 C129,88 159,88 159,112 C159,125 144,125 144,138 L144,146 L88,181 Q82,188 94,188 L194,188 Q206,188 200,181 L144,146" />
-
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="120dp"
+        android:height="120dp"
+        android:gravity="center"
+        android:drawable="@drawable/vestra_logo" />
+</layer-list>
