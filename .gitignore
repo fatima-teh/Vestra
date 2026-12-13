@@ -28,3 +28,13 @@ google-services.json
 keystore.properties
 secrets.properties
 .env
+
+# Backup models and diagnostic files
+app/src/main/assets/avatar_repaired.glb
+app/src/main/assets/male_avatar.glb
+app/src/main/assets/riley-3d-person-woman-standing.glb
+app/src/main/assets/vestra_new_avatar.glb
+app/src/main/assets/khronos_box.glb
+app/src/main/java/com/example/vestra/Filament3DActivity_backup.java
+.idea/deviceManager.xml
+'
