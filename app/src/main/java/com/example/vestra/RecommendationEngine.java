@@ -5,6 +5,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+/**
+ * VESTRA Smart Outfit Recommendation Engine.
+ *
+ * Generates personalized outfit combinations using
+ * the user's existing digital wardrobe.
+ *
+ * Recommendations consider:
+ * - Clothing category compatibility
+ * - Color coordination
+ * - Occasion suitability
+ * - Seasonal preferences
+ *
+ * A rule-based scoring approach ranks suitable
+ * outfits according to their compatibility.
+ */
 
 public class RecommendationEngine {
 
