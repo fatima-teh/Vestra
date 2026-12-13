@@ -232,6 +232,10 @@ public class AddClothingActivity extends AppCompatActivity {
 
         ivClothing =
                 findViewById(R.id.ivClothing);
+        if (ivClothing != null) {
+            ivClothing.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ivClothing.setAdjustViewBounds(true);
+        }
 
         uploadPlaceholder =
                 findViewById(R.id.uploadPlaceholder);

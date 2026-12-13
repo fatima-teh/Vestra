@@ -41,6 +41,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class StyleAIActivity extends AppCompatActivity implements SensorEventListener {
@@ -393,32 +394,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
 
         space(dynamicContent, 12);
 
-        LinearLayout info = vertical();
-
-        info.setPadding(
-                dp(12), dp(12),
-                dp(12), dp(12)
-        );
-
-        info.setBackground(rounded(BEIGE, 14));
-
-        info.addView(
-                text(
-                        "✦ Virtual Dressing Room",
-                        14, SAGE, true
-                )
-        );
-
-        space(info, 5);
-
-        info.addView(
-                text(
-                        "See your recommended outfit on a male "
-                                + "or female virtual mannequin.",
-                        12, CHARCOAL, false
-                )
-        );
-
         TextView btn3D = button("✦ Open 3D Dressing Room Prototype", SAGE, WHITE);
         btn3D.setOnClickListener(v -> {
             Intent intent = new Intent(StyleAIActivity.this, SmartDressingRoomActivity.class);
@@ -447,10 +422,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
         shakeCard.addView(row);
         shakeCard.setOnClickListener(v -> shakeToStyle());
         dynamicContent.addView(shakeCard);
-
-        space(dynamicContent, 12);
-
-        dynamicContent.addView(info);
     }
 
     // SELECTION CARDS
@@ -579,11 +550,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
                 );
             }
 
-            // NEW: AUTOMATICALLY OPEN BEST OUTFIT
-            // ON THE VIRTUAL MANNEQUIN
-
-            openVirtualTryOn(outfits.get(0));
-
             scrollToResults();
 
         } catch (Exception e) {
@@ -608,72 +574,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
                     "✦ Generate My Outfit  →"
             );
         }
-    }
-
-    // =====================================
-    // CONNECT AI TO VIRTUAL TRY-ON
-    // =====================================
-
-    private void openVirtualTryOn(Outfit outfit) {
-
-        Intent intent = new Intent(
-                StyleAIActivity.this,
-                VirtualTryOnActivity.class
-        );
-
-        intent.putExtra("occasion", outfit.occasion);
-
-        intent.putExtra("season", outfit.season);
-
-        intent.putExtra("score", outfit.score);
-
-        passClothing(intent, "top", outfit.top);
-
-        passClothing(intent, "bottom", outfit.bottom);
-
-        passClothing(intent, "shoes", outfit.shoes);
-
-        passClothing(intent, "accessory", outfit.accessory);
-
-        startActivity(intent);
-    }
-
-    // PASS ACTUAL CLOTHING DATA
-
-    private void passClothing(
-            Intent intent,
-            String prefix,
-            Clothing item) {
-
-        intent.putExtra(
-                prefix + "Name",
-                item == null ? "Not selected" : item.name
-        );
-
-        intent.putExtra(
-                prefix + "Color",
-                item == null ? "" : item.color
-        );
-
-        intent.putExtra(
-                prefix + "Category",
-                item == null ? "" : item.category
-        );
-
-        intent.putExtra(
-                prefix + "ImagePath",
-                item == null ? "" : item.imagePath
-        );
-
-        intent.putExtra(
-                prefix + "Id",
-                item == null ? "" : item.id
-        );
-
-        intent.putExtra(
-                prefix + "Present",
-                item != null
-        );
     }
 
     // =====================================
@@ -724,22 +624,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
                         14, SAGE, true
                 )
         );
-
-        space(card, 12);
-
-        // VIEW THE OUTFIT ON MANNEQUIN
-
-        TextView preview = button(
-                "✦ View on Model  →",
-                SAGE,
-                WHITE
-        );
-
-        preview.setOnClickListener(
-                v -> openVirtualTryOn(outfit)
-        );
-
-        card.addView(preview);
 
         space(card, 12);
 
@@ -813,16 +697,34 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
 
         ImageView image = new ImageView(this);
 
-        image.setScaleType(
-                ImageView.ScaleType.CENTER_CROP
+        boolean isLongGarment = item != null && (
+                "Bottoms".equalsIgnoreCase(item.category) ||
+                "Skirts".equalsIgnoreCase(item.category) ||
+                "Dresses".equalsIgnoreCase(item.category) ||
+                (item.name != null && (
+                    item.name.toLowerCase(Locale.ROOT).contains("skirt") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("pant") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("trouser") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("bottom") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("jean") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("dress") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("coat") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("suit") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("maxi") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("midi") ||
+                    item.name.toLowerCase(Locale.ROOT).contains("gown")
+                ))
         );
+
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setAdjustViewBounds(true);
 
         loadImage(image, item.imagePath);
 
         tile.addView(
                 image,
                 new LinearLayout.LayoutParams(
-                        -1, dp(100)
+                        -1, isLongGarment ? dp(135) : dp(115)
                 )
         );
 
@@ -942,28 +844,6 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
 
         space(dynamicContent, 8);
 
-        // MANUAL VIRTUAL PREVIEW
-
-        TextView preview = button(
-                "✦ Preview on Model",
-                SAGE,
-                WHITE
-        );
-
-        preview.setOnClickListener(v -> {
-
-            Outfit outfit = createManualOutfit();
-
-            if (outfit != null) {
-
-                openVirtualTryOn(outfit);
-            }
-        });
-
-        dynamicContent.addView(preview);
-
-        space(dynamicContent, 8);
-
         TextView reset = button(
                 "Reset Selection",
                 BEIGE,
@@ -1028,16 +908,34 @@ public class StyleAIActivity extends AppCompatActivity implements SensorEventLis
 
             ImageView image = new ImageView(this);
 
-            image.setScaleType(
-                    ImageView.ScaleType.CENTER_CROP
-            );
+            boolean isLongGarment = "Bottoms".equalsIgnoreCase(category) ||
+                    "Skirts".equalsIgnoreCase(category) ||
+                    "Dresses".equalsIgnoreCase(category) || (selected != null && (
+                    "Bottoms".equalsIgnoreCase(selected.category) ||
+                    "Skirts".equalsIgnoreCase(selected.category) ||
+                    "Dresses".equalsIgnoreCase(selected.category) ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("skirt") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("pant") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("trouser") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("bottom") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("jean") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("dress") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("coat") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("suit") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("maxi") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("midi") ||
+                    selected.name.toLowerCase(Locale.ROOT).contains("gown")
+            ));
+
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setAdjustViewBounds(true);
 
             loadImage(image, selected.imagePath);
 
             card.addView(
                     image,
                     new LinearLayout.LayoutParams(
-                            -1, dp(80)
+                            -1, isLongGarment ? dp(110) : dp(95)
                     )
             );
         }

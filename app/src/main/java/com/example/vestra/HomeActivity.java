@@ -1420,9 +1420,32 @@ public class HomeActivity extends AppCompatActivity {
 
         image.setBackgroundColor(BEIGE);
 
+        String cat = item.optString("category", "");
+        String nameStr = item.optString("name", "");
+
+        boolean isLongGarment = (cat != null && (
+                "Bottoms".equalsIgnoreCase(cat) ||
+                "Skirts".equalsIgnoreCase(cat) ||
+                "Dresses".equalsIgnoreCase(cat)
+        )) || (nameStr != null && (
+                nameStr.toLowerCase(Locale.ROOT).contains("skirt") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("pant") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("trouser") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("bottom") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("jean") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("dress") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("coat") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("suit") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("maxi") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("midi") ||
+                nameStr.toLowerCase(Locale.ROOT).contains("gown")
+        ));
+
         image.setScaleType(
-                ImageView.ScaleType.CENTER_CROP
+                ImageView.ScaleType.FIT_CENTER
         );
+
+        image.setAdjustViewBounds(true);
 
         loadImage(
                 image,
@@ -1436,7 +1459,7 @@ public class HomeActivity extends AppCompatActivity {
         card.addView(
                 image,
                 new LinearLayout.LayoutParams(
-                        -1, dp(130)
+                        -1, isLongGarment ? dp(135) : dp(115)
                 )
         );
 
@@ -1684,6 +1707,8 @@ public class HomeActivity extends AppCompatActivity {
         image.setScaleType(
                 ImageView.ScaleType.FIT_CENTER
         );
+
+        image.setAdjustViewBounds(true);
 
         image.setBackground(
                 rounded(BEIGE, 16)
@@ -2021,6 +2046,7 @@ public class HomeActivity extends AppCompatActivity {
                 image.setBackground(rounded(BEIGE, 10));
                 image.setClipToOutline(true);
                 image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                image.setAdjustViewBounds(true);
                 loadImage(image, item.optString("imagePath"));
                 image.setContentDescription(item.optString("name"));
                 tile.addView(image, new LinearLayout.LayoutParams(-1, dp(height)));
@@ -2432,6 +2458,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void returnToLogin() {
+        getSharedPreferences("VestraAuthPrefs", MODE_PRIVATE).edit().putBoolean("keep_logged_in", false).apply();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

@@ -3,6 +3,7 @@ package com.example.vestra;
 import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.os.CancellationSignal;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
@@ -26,6 +27,19 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.Credential;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.GoogleAuthProvider;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -39,8 +53,8 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etName, etEmail;
     private EditText etPassword, etConfirmPassword;
 
-    private CheckBox cbShowPassword;
-    private Button btnAuth;
+    private CheckBox cbShowPassword, cbKeepLoggedIn;
+    private Button btnAuth, btnGoogleAuth;
 
     private boolean isSignup = false;
     private boolean busy = false;
@@ -121,7 +135,12 @@ public class LoginActivity extends AppCompatActivity {
         cbShowPassword =
                 findViewById(R.id.cbShowPassword);
 
+        cbKeepLoggedIn =
+                findViewById(R.id.cbKeepLoggedIn);
+
         btnAuth = findViewById(R.id.btnAuth);
+
+        btnGoogleAuth = findViewById(R.id.btnGoogleAuth);
     }
 
     // LOGIN AND SIGNUP BUTTONS
@@ -204,6 +223,10 @@ public class LoginActivity extends AppCompatActivity {
                 authenticate();
             }
         });
+
+        // Continue with Google
+
+        btnGoogleAuth.setOnClickListener(view -> signInWithGoogle());
 
         // Forgot password
 
@@ -450,6 +473,7 @@ public class LoginActivity extends AppCompatActivity {
                                     } else {
                                         notifyUser("Account created successfully");
                                     }
+                                    saveKeepLoggedInPreference();
                                     openHome();
                                 });
                     });
@@ -460,12 +484,100 @@ public class LoginActivity extends AppCompatActivity {
                         setBusy(false);
                         if (task.isSuccessful()) {
                             notifyUser("Signed in successfully");
+                            saveKeepLoggedInPreference();
                             openHome();
                         } else {
                             showAuthError(task.getException());
                         }
                     });
         }
+    }
+
+    private void saveKeepLoggedInPreference() {
+        boolean keepLoggedIn = cbKeepLoggedIn != null && cbKeepLoggedIn.isChecked();
+        getSharedPreferences("VestraAuthPrefs", MODE_PRIVATE)
+                .edit()
+                .putBoolean("keep_logged_in", keepLoggedIn)
+                .apply();
+    }
+
+    private void signInWithGoogle() {
+        if (busy) return;
+        setBusy(true);
+
+        int resId = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
+        String serverClientId = resId != 0 ? getString(resId) : "";
+
+        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(serverClientId.isEmpty() ? "YOUR_WEB_CLIENT_ID" : serverClientId)
+                .setAutoSelectEnabled(false)
+                .build();
+
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build();
+
+        CredentialManager credentialManager = CredentialManager.create(this);
+
+        credentialManager.getCredentialAsync(
+                this,
+                request,
+                new CancellationSignal(),
+                ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse result) {
+                        if (isFinishing() || isDestroyed()) return;
+                        Credential credential = result.getCredential();
+                        if (credential instanceof CustomCredential &&
+                                ((CustomCredential) credential).getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
+                            try {
+                                GoogleIdTokenCredential googleIdTokenCredential =
+                                        GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
+                                String googleIdToken = googleIdTokenCredential.getIdToken();
+                                authenticateWithGoogleToken(googleIdToken);
+                            } catch (Exception e) {
+                                setBusy(false);
+                                notifyUser("Failed to parse Google credentials.");
+                            }
+                        } else {
+                            setBusy(false);
+                            notifyUser("Unexpected credential type received.");
+                        }
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        if (isFinishing() || isDestroyed()) return;
+                        setBusy(false);
+                        if (e instanceof GetCredentialCancellationException) {
+                            return;
+                        }
+                        notifyUser("Google Sign-In failed: " + e.getMessage());
+                    }
+                }
+        );
+    }
+
+    private void authenticateWithGoogleToken(String idToken) {
+        AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
+        auth.signInWithCredential(credential)
+                .addOnCompleteListener(task -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setBusy(false);
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = auth.getCurrentUser();
+                        if (user != null) {
+                            UserStorageManager.ensureUserStorageAndMigrate(this, user.getUid());
+                        }
+                        notifyUser("Signed in with Google successfully");
+                        saveKeepLoggedInPreference();
+                        openHome();
+                    } else {
+                        showAuthError(task.getException());
+                    }
+                });
     }
 
     private void resetPassword(String email) {
@@ -489,6 +601,7 @@ public class LoginActivity extends AppCompatActivity {
     private void setBusy(boolean loading) {
         busy = loading;
         btnAuth.setEnabled(!loading);
+        btnGoogleAuth.setEnabled(!loading);
         tabLogin.setEnabled(!loading);
         tabSignup.setEnabled(!loading);
         tvSwitchMode.setEnabled(!loading);
@@ -498,6 +611,7 @@ public class LoginActivity extends AppCompatActivity {
         etPassword.setEnabled(!loading);
         etConfirmPassword.setEnabled(!loading);
         cbShowPassword.setEnabled(!loading);
+        cbKeepLoggedIn.setEnabled(!loading);
         if (loading) {
             btnAuth.setText("Please wait...");
         } else {

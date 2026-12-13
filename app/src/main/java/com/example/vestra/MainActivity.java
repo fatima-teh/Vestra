@@ -19,6 +19,8 @@ import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 public class MainActivity extends AppCompatActivity {
 
     private ImageView ivOnboarding;
@@ -82,6 +84,15 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        boolean keepLoggedIn = getSharedPreferences("VestraAuthPrefs", MODE_PRIVATE)
+                .getBoolean("keep_logged_in", true);
+        if (keepLoggedIn && FirebaseAuth.getInstance().getCurrentUser() != null) {
+            Intent intent = new Intent(MainActivity.this, HomeActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
 
         // Install native splash screen
 
