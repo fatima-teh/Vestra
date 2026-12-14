@@ -200,6 +200,17 @@ Physical device testing was performed using a TECNO Camon 17.
 - Automated clothing recognition.
 - Advanced virtual try-on functionality.
 
+## Male and Female Wardrobe Support
+
+VESTRA supports personalized wardrobes through separate user accounts.
+
+The male wardrobe demonstration includes:
+
+- Formal shirts and casual T-shirts.
+- Formal trousers and denim jeans.
+- Formal shoes and sneakers.
+
+Users can generate formal and casual outfit combinations based on their wardrobe collection, color compatibility, occasion, and seasonal preferences.
 ## Conclusion
 
 VESTRA provides a practical solution for everyday wardrobe organization and outfit selection. By integrating intelligent recommendations, digital wardrobe management, outfit planning, and interactive 3D visualization, the application delivers a personalized and modern mobile styling experience.
