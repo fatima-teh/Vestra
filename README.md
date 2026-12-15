@@ -70,7 +70,9 @@
 - Interactive 3D styling environment powered by **Google Filament** and WebGL renderer.
 - Photorealistic **Male** and **Female 3D GLB Avatars**.
 - Real-time 360° model rotation, pan, zoom, and dynamic lighting controls.
-- Independent garment color customization based on real wardrobe color profiles.
+- Customized material color customization based on avatar mesh structure:
+  - **Male Avatar (`avatar.glb`)**: Supports **independent top (shirt) and bottom (trousers) color customization** through separate material meshes (`shirt_material` and `trousers_material`).
+  - **Female Avatar (`female_avatar.glb`)**: Uses a **shared outfit material mesh** (`female_casualsuit01`) for unified garment color updates across the outfit.
 
 ### 📳 6. Shake to Style
 - Motion-activated outfit discovery using the device's **Accelerometer Sensor**.
@@ -90,14 +92,12 @@
 
 VESTRA supports personalized wardrobes tailored for both male and female profiles through isolated user accounts.
 
-- **Male Wardrobe Collection**:
-  - Formal shirts, casual T-shirts, and sweaters.
-  - Formal trousers, chinos, and denim jeans.
-  - Dress shoes, loafers, and sneakers.
-- **Female Wardrobe Collection**:
-  - Blouses, casual tops, dresses, and outerwear.
-  - Skirts, trousers, and jeans.
-  - Heels, flats, and casual footwear.
+- **Male Wardrobe Collection & Avatar Customization**:
+  - Formal shirts, casual T-shirts, and sweaters paired with formal trousers, chinos, or jeans.
+  - Independent top and bottom color styling on the 3D male avatar via distinct shirt and trousers material meshes.
+- **Female Wardrobe Collection & Avatar Customization**:
+  - Blouses, casual tops, dresses, skirts, trousers, and outerwear.
+  - Unified outfit color styling on the 3D female avatar using a shared suit material mesh (`female_casualsuit01`).
 
 Users can generate formal, semi-formal, and casual outfit combinations dynamically based on their personalized wardrobe collection, color compatibility rules, occasion, and seasonal preferences.
 
